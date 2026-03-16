@@ -1,0 +1,6 @@
+@FabioBolivarCiudadanos_HostAddress = http://localhost:5283
+
+GET {{FabioBolivarCiudadanos_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
