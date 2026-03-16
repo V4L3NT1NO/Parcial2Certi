@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using FabioBolivarCiudadanos.Models;
+using FabioBolivarCiudadanos.Modelos;
 
 namespace FabioBolivarCiudadanos.Controllers;
 
@@ -22,47 +22,33 @@ public class CiudadanosController : ControllerBase
     [HttpGet("{ci}")]
     public IActionResult GetByCi(string ci)
     {
+        var ciudadano = _ciudadanos.FirstOrDefault(c => c.ci == ci);
 
-        var ciudadanos = _ciudadanos.FirstOrDefault(c => c.ci == ci);
-        
-        return Ok(ciudadanos);
+        if (ciudadano == null)
+            return NotFound();
+
+        return Ok(ciudadano);
     }
 
-
     [HttpPost]
-    public IActionResult Create(){
-
-        var ciudadano = new Ciudadano
-        {
-            ci = "123132",
-            FirstName = "Fabio",
-            LastName = "Bolivar",
-            BloodGroup = "A+",
-            PersonalAsset = "Mi Casa"
-        };
-
+    public IActionResult Create([FromBody] Ciudadano ciudadano)
+    {
         _ciudadanos.Add(ciudadano);
 
-        return Ok(_ciudadanos);
-
-
+        return CreatedAtAction(nameof(GetByCi), new { ci = ciudadano.ci }, ciudadano);
     }
 
     [HttpPut("{ci}")]
-    public IActionResult Update(String ci, Ciudadano ciudadano){
+    public IActionResult Update(string ci, [FromBody] Ciudadano ciudadano)
+    {
         var index = _ciudadanos.FindIndex(c => c.ci == ci);
-        if(index != -1){
 
-            _ciudadanos[index] = ciudadano;
-
-            return Ok(ciudadano);
-        }
-        else{
-
+        if (index == -1)
             return NotFound();
 
-        }
+        _ciudadanos[index] = ciudadano;
 
+        return Ok(ciudadano);
     }
 
 

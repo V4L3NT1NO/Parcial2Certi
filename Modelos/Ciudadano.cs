@@ -1,4 +1,4 @@
-namespace FabioBolivarCiudadanos.Models;
+namespace FabioBolivarCiudadanos.Modelos;
 
 public class Ciudadano
 {
