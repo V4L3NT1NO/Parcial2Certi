@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using FabioBolivarCiudadanos.Modelos;
+using FabioBolivarCiudadanos.Utils;
 
 namespace FabioBolivarCiudadanos.Controllers;
 
@@ -11,18 +12,33 @@ namespace FabioBolivarCiudadanos.Controllers;
 public class CiudadanosController : ControllerBase
 {
 
-    private static List<Ciudadano> _ciudadanos = new List<Ciudadano>();
+    
+
+    private readonly csvCiudadanos _csvService;
+
+    public CiudadanosController(csvCiudadanos csvService)
+    {
+        _csvService = csvService;
+       
+    }
+
+    
 
     [HttpGet]
     public IActionResult GetAll()
     {
-        return Ok(_ciudadanos);
+        var listaRespuesta = _csvService.GetAll();
+
+        return Ok(listaRespuesta);
     }
 
     [HttpGet("{ci}")]
     public IActionResult GetByCi(string ci)
     {
-        var ciudadano = _ciudadanos.FirstOrDefault(c => c.ci == ci);
+
+        var ciudadanos = _csvService.GetAll();
+
+        var ciudadano = ciudadanos.FirstOrDefault(c => c.ci == ci);
 
         if (ciudadano == null)
             return NotFound();
@@ -33,7 +49,10 @@ public class CiudadanosController : ControllerBase
     [HttpPost]
     public IActionResult Create([FromBody] Ciudadano ciudadano)
     {
-        _ciudadanos.Add(ciudadano);
+        var seCompleto = _csvService.Add(ciudadano);
+
+        if (!seCompleto)
+            return BadRequest();
 
         return CreatedAtAction(nameof(GetByCi), new { ci = ciudadano.ci }, ciudadano);
     }
@@ -41,35 +60,21 @@ public class CiudadanosController : ControllerBase
     [HttpPut("{ci}")]
     public IActionResult Update(string ci, [FromBody] Ciudadano ciudadano)
     {
-        var index = _ciudadanos.FindIndex(c => c.ci == ci);
 
-        if (index == -1)
-            return NotFound();
+        var seCompleto = _csvService.Update(ciudadano);
 
-        _ciudadanos[index] = ciudadano;
+        if(seCompleto) return Ok(ciudadano);
+        else return NotFound();
 
-        return Ok(ciudadano);
+       
     }
 
 
     [HttpDelete("{ci}")]
     public IActionResult Delete(string ci){
         
-        var index = _ciudadanos.FindIndex(c => c.ci == ci);
-
-        if(index != -1){
-
-            _ciudadanos.RemoveAt(index);
-
-            return Ok();
-
-        }
-        else{
-
-            return NotFound();
-
-        }
-
+        
+        return Ok();
         
 
     }
