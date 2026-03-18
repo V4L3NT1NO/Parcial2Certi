@@ -6,9 +6,11 @@ public class csvCiudadanos
 {
     private readonly string _pathFile = "ciudadanosInfo.csv";
     private readonly object _fileLock = new object();
+    private readonly ILogger<csvCiudadanos> _logger;
 
-    public csvCiudadanos()
+    public csvCiudadanos(ILogger<csvCiudadanos> logger)
     {
+        _logger = logger;
         lock (_fileLock)
         {
             if(!File.Exists(_pathFile))
@@ -39,6 +41,8 @@ public class csvCiudadanos
                     PersonalAsset = data[4]
                 });
             }
+            _logger.LogInformation("Se leyeron {cantidad} ciudadanos del archivo CSV", ciudadanos.Count);
+
             return ciudadanos;
         }
     }
@@ -50,11 +54,13 @@ public class csvCiudadanos
             var listaActual = GetAll();
             if (listaActual.Any(c => c.ci == nuevo.ci))
             {
+                _logger.LogWarning("No se puedo agregar el Ciudadano con CI {ci} al CSV porque ya existe", nuevo.ci);
                 return false; 
             }
 
             var line = $"{nuevo.ci},{nuevo.FirstName},{nuevo.LastName},{nuevo.BloodGroup},{nuevo.PersonalAsset}" + Environment.NewLine;
             File.AppendAllText(_pathFile, line, Encoding.UTF8);
+            _logger.LogInformation("Se agregó el Ciudadano con CI {ci} al CSV", nuevo.ci);
             return true; 
         }
     }
@@ -67,11 +73,17 @@ public class csvCiudadanos
 
             var index = lista.FindIndex(elemento => elemento.ci == ciudadanoActualizado.ci);
 
-            if(index == -1) return false;
+            if(index == -1){
+                _logger.LogWarning("No se puedo actualizar el ciudadano con CI {ci} porque no existe en el CSV",ciudadanoActualizado.ci);
+
+                return false;
+
+            } 
 
             lista[index] = ciudadanoActualizado;
 
             SaveAll(lista);
+            _logger.LogInformation("Se actualizó el ciudadano con CI {ci} en el CSV",ciudadanoActualizado.ci);
             return true;
         }
     }
@@ -97,12 +109,14 @@ public class csvCiudadanos
             var ciudadanoAEliminar = lista.FirstOrDefault(c => c.ci == ci);
             if (ciudadanoAEliminar == null)
             {
+                _logger.LogWarning("No se puedo eliminar el ciudadano con CI {ci} porque no existe en el CSV",ci);
                 return false;
             }
 
             lista.Remove(ciudadanoAEliminar);
             SaveAll(lista);
 
+            _logger.LogInformation("Se eliminó el ciudadano con CI {ci} del CSV",ci);
             return true;
         }
     }
