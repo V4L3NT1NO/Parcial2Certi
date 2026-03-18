@@ -15,6 +15,8 @@ builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 
+builder.Services.AddSingleton<FabioBolivarCiudadanos.Utils.csvCiudadanos>();
+
 
 builder.Services.AddSwaggerGen(options =>
 {
