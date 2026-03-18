@@ -1,17 +1,19 @@
 namespace FabioBolivarCiudadanos.Servicios;
 using FabioBolivarCiudadanos.Consultores;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 
 public class AssetService
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<AssetService> _Logger;
-    private const string Url = "https://api.restful-api.dev/objects";
+    private readonly string Url;
 
-    public AssetService(IHttpClientFactory httpClientFactory, ILogger<AssetService> logger)
+    public AssetService(IHttpClientFactory httpClientFactory, ILogger<AssetService> logger, IConfiguration config)
     {
         _httpClientFactory = httpClientFactory;
         _Logger = logger;
+        Url = config["AssetServiceConfig:Url"] ?? "https://api.restful-api.dev/objects";
     }
     public async Task<AssetApiInfo> GetrandomAsset()
     {
