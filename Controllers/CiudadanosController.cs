@@ -15,11 +15,13 @@ public class CiudadanosController : ControllerBase
     
 
     private readonly csvCiudadanos _csvService;
+    private readonly ILogger<CiudadanosController> _logger;
 
-    public CiudadanosController(csvCiudadanos csvService)
+    public CiudadanosController(csvCiudadanos csvService, ILogger<CiudadanosController> logger)
     {
         _csvService = csvService;
-       
+        _logger = logger;
+
     }
 
     
@@ -28,6 +30,9 @@ public class CiudadanosController : ControllerBase
     public IActionResult GetAll()
     {
         var listaRespuesta = _csvService.GetAll();
+
+        _logger.LogInformation("Se realizó un GET de {cantidad} ciudadanos", listaRespuesta.Count);
+
 
         return Ok(listaRespuesta);
     }
@@ -40,9 +45,18 @@ public class CiudadanosController : ControllerBase
 
         var ciudadano = ciudadanos.FirstOrDefault(c => c.ci == ci);
 
-        if (ciudadano == null)
-            return NotFound();
+        if (ciudadano == null){
 
+            _logger.LogWarning("No se encontró un ciudadano con CI {ci}",ci);
+             return NotFound();
+
+        }
+            
+       
+
+
+
+        _logger.LogInformation("Se realizó un GET del ciudadano con CI {ci}",ci);
         return Ok(ciudadano);
     }
 
@@ -59,9 +73,17 @@ public class CiudadanosController : ControllerBase
         
         var seCompleto = _csvService.Add(ciudadano);
 
-        if (!seCompleto)
-            return BadRequest();
+        if (!seCompleto){
 
+            _logger.LogWarning("No se pudo crear el ciudadano con CI {ci} porque ya existe",ciudadano.ci);
+            
+            return BadRequest();
+        }
+
+
+            
+
+        _logger.LogInformation("Se creó un nuevo ciudadano con CI {ci}",ciudadano.ci);
         return CreatedAtAction(nameof(GetByCi), new { ci = ciudadano.ci }, ciudadano);
     }
 
@@ -71,8 +93,16 @@ public class CiudadanosController : ControllerBase
 
         var seCompleto = _csvService.Update(ciudadano);
 
-        if(seCompleto) return Ok(ciudadano);
-        else return NotFound();
+        if(seCompleto)
+        {
+            _logger.LogInformation("Se actualizó el ciudadano con CI {ci}",ci);
+            return Ok(ciudadano);
+        }
+        else{
+            _logger.LogWarning("No se pudo actualizar el ciudadano con CI {ci} porque no existe",ci);
+            
+            return NotFound();
+        } 
 
        
     }
@@ -85,9 +115,11 @@ public class CiudadanosController : ControllerBase
 
         if (!eliminado)
         {
+            _logger.LogWarning("No se pudo eliminar el ciudadano con CI {ci} porque no existe",ci);
             return NotFound();
         }
 
+        _logger.LogInformation("Se eliminó el ciudadano con CI {ci}",ci);
         return Ok();
     }
 
