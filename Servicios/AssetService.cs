@@ -1,5 +1,5 @@
-namespace FabioBolivarConsultores.Servicios;
-using FabioBolivarConsultores.Consultores;
+namespace FabioBolivarCiudadanos.Servicios;
+using FabioBolivarCiudadanos.Consultores;
 using System.Text.Json;
 
 public class AssetService
@@ -13,17 +13,20 @@ public class AssetService
         _httpClientFactory = httpClientFactory;
         _Logger = logger;
     }
-    public AssetApiInfo GetrandomAsset(){
-        var Assets = GetAssetsFromApi().Result;
+    public async Task<AssetApiInfo> GetrandomAsset()
+    {
+        var Assets = await GetAssetsFromApi(); 
+        
         if(Assets.Count == 0)
         {
-            _Logger.LogWarning("No se pudieron obtener objetos desde la API de Assets para seleccionar uno aleatorio");
+            _Logger.LogWarning("No se pudieron obtener objetos de la API externa. Usando fallback.");
             return new AssetApiInfo { Asset = "Desconocido" };
         }
-        var random = new Random();
-        var randomIndex = random.Next(Assets.Count);
+
+        var randomIndex = Random.Shared.Next(Assets.Count);
         var selectedAsset = Assets[randomIndex];
-        _Logger.LogInformation("Se seleccionó aleatoriamente el objeto {asset} de la API de Assets", selectedAsset.Asset);
+
+        _Logger.LogInformation("Se seleccionó aleatoriamente: {asset}", selectedAsset.Asset);
         return selectedAsset;
     }
 

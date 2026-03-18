@@ -1,4 +1,4 @@
-namespace FabioBolivarConsultores.Consultores;
+namespace FabioBolivarCiudadanos.Consultores;
 using System.Text.Json.Serialization;
 
 
