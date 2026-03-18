@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using FabioBolivarCiudadanos.Modelos;
 using FabioBolivarCiudadanos.Utils;
+using FabioBolivarCiudadanos.Consultores;
+using FabioBolivarCiudadanos.Servicios;
 
 namespace FabioBolivarCiudadanos.Controllers;
 
@@ -16,11 +18,14 @@ public class CiudadanosController : ControllerBase
 
     private readonly csvCiudadanos _csvService;
     private readonly ILogger<CiudadanosController> _logger;
+    private readonly AssetService _assetService;
 
-    public CiudadanosController(csvCiudadanos csvService, ILogger<CiudadanosController> logger)
+    public CiudadanosController(csvCiudadanos csvService, ILogger<CiudadanosController> logger, AssetService assetService)
     {
         _csvService = csvService;
         _logger = logger;
+        _assetService = assetService;
+
 
     }
 
@@ -64,11 +69,16 @@ public class CiudadanosController : ControllerBase
     public IActionResult Create([FromBody] CiudadanoInput ciudadanoInput)
     {
 
+        var AssetRandom = _assetService.GetrandomAsset().Result;
+
+        
+
         var ciudadano = new Ciudadano
         {
             ci = ciudadanoInput.ci,
             FirstName = ciudadanoInput.FirstName,
-            LastName = ciudadanoInput.LastName
+            LastName = ciudadanoInput.LastName,
+            PersonalAsset = AssetRandom.Asset
         };
         
         var seCompleto = _csvService.Add(ciudadano);

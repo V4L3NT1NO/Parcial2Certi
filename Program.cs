@@ -18,6 +18,10 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 
 
+builder.Services.AddHttpClient();
+
+builder.Services.AddScoped<FabioBolivarCiudadanos.Servicios.AssetService>();
+
 builder.Host.UseSerilog();
 
 
