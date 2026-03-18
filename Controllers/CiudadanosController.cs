@@ -71,12 +71,16 @@ public class CiudadanosController : ControllerBase
 
 
     [HttpDelete("{ci}")]
-    public IActionResult Delete(string ci){
-        
-        
-        return Ok();
-        
+    public IActionResult Delete(string ci)
+    {
+        var eliminado = _csvService.Delete(ci);
 
+        if (!eliminado)
+        {
+            return NotFound();
+        }
+
+        return Ok();
     }
 
 
