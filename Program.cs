@@ -1,4 +1,13 @@
 using Microsoft.OpenApi;
+using Serilog;
+
+
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Debug()
+    .WriteTo.Console()
+    .WriteTo.File("logs/ciudadanos.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
 
 
 
@@ -7,6 +16,10 @@ using Microsoft.OpenApi;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Host.UseSerilog();
+
 
 builder.Services.AddOpenApi();
 
@@ -61,6 +74,8 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+
+app.UseSerilogRequestLogging();
 
 app.MapControllers();
 
