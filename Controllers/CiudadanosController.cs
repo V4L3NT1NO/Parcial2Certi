@@ -47,8 +47,16 @@ public class CiudadanosController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] Ciudadano ciudadano)
+    public IActionResult Create([FromBody] CiudadanoInput ciudadanoInput)
     {
+
+        var ciudadano = new Ciudadano
+        {
+            ci = ciudadanoInput.ci,
+            FirstName = ciudadanoInput.FirstName,
+            LastName = ciudadanoInput.LastName
+        };
+        
         var seCompleto = _csvService.Add(ciudadano);
 
         if (!seCompleto)
