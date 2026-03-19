@@ -2,53 +2,49 @@
 ## Fabio Bolívar Jiménez 
 ## 85316
 
-
-
 # Resumen del proyecto
 
-Este proyecto es una pequeña api, la cual gestiona Ciudadanos que tienen distintos tipos de datos como ser el primer nombre, tipo de sangre,etc. Aunque sea una api simple, y no este conectada con una base de datos en la nube, sigue los 12 Factores App, lo que la convierte en una api con buenos fundamentos y se la trata como un trabajo serio para empezar con proyectos a nivel profesional.
+Este proyecto consiste en una API para la gestión de ciudadanos que maneja diversos atributos como nombre, tipo de sangre y activos personales. Aunque es una aplicación simplificada que utiliza almacenamiento local, su arquitectura sigue estrictamente la metodología de los **12 Factores**, lo que garantiza fundamentos sólidos y un enfoque profesional para el desarrollo de software escalable y portátil.
 
 # 12 Factores aplicados
 
-## Codebase
+## 1. Codebase
+Se utiliza un único repositorio principal alojado en GitHub, el cual contiene todo el historial de cambios y la base de código del proyecto:  
 
-Se usa un solo repositorio principal donde se guardó todo el proyecto desde el inicio, el cuál está alojado en GitHub
-https://github.com/V4L3NT1NO/Parcial2Certi
+[https://github.com/V4L3NT1NO/Parcial2Certi]
 
+## 2. Dependencies
+Se declararon explícitamente todas las dependencias de NuGet utilizadas dentro del archivo de configuración del proyecto `FabioBolivarCiudadanos.csproj`, asegurando un aislamiento completo de las librerías necesarias para la ejecución.
 
-## Dapendencies
+## 3. Config
+Se configuró la URL de la API externa como una variable de entorno, cumpliendo con la separación estricta entre la configuración del entorno y el código fuente de la aplicación.
 
-Se declaró explicitamente las dependencias de NuGet utilizadas en el archivo FabioBolivarCiudadanos.csproj
+## 4. Backing Services
+Los recursos externos se tratan como servicios adjuntos o "enchufables". La API externa se gestiona mediante `IHttpClientFactory` y el archivo CSV se consume a través de un servicio dedicado, permitiendo que ambos recursos sean intercambiables sin afectar la lógica de negocio central.
 
-## Config
+## 5. Build, Release, Run
+* **Build:** Se descargan las dependencias de NuGet, se valida el código y se compila el binario.
+* **Release:** Se combina el código compilado con la configuración de `appsettings` y se cargan las variables de entorno.
+* **Run:** La aplicación se ejecuta en el entorno de destino, vinculándose de forma autónoma al proceso del sistema.
 
-Se configuró la url de la api externa como variable de entorno para cumplir con el factor 3
+## 6. Processes
+La aplicación es "Stateless" (sin estado). Cada petición HTTP se procesa de forma independiente y la persistencia se maneja directamente en el archivo CSV; no se almacena información de la base de datos en variables de memoria persistentes en ningún momento.
 
-## Backing Services
+## 7. Port Binding
+La aplicación es totalmente autónoma y no depende de servidores externos como Apache o IIS. Se ha definido el puerto **9070** como el punto de entrada principal. Durante el desarrollo, se validaron los certificados locales para el uso de HTTPS mediante el comando `dotnet dev-certs https --trust`.
 
-Se trata a los recursos externos como recursos adjuntos, "enchufables" por asi decirlo. 
-La api externa se maneja con un IHttpClientFactory, permitiendo que la api sea facil de cambiar.
-El archivo csv de igualmanera se puede cambiar por otro, ya que su controlador solo consume el servicio.
+## 8. Concurrency
+Dado que los procesos son independientes y sin estado, la aplicación permite el escalado horizontal. Ante una alta demanda, el sistema puede aumentar su capacidad iniciando múltiples instancias de la API en lugar de recurrir únicamente al escalado vertical de recursos.
 
-## Build, Release, Run
+## 9. Disposability
+La API está diseñada para terminarse de forma segura sin corromper archivos. Al no mantener estados críticos en memoria, el proceso puede ser detenido o reiniciado en cualquier momento, garantizando la resiliencia y estabilidad del sistema.
 
-En la fase del ** BUILD *: se descargan todas las dependencias de nuget que especificamos, el código se valida en busca de errores y compila.
+## 10. Dev/Prod Parity
+Mediante el uso de certificados HTTPS y la configuración del puerto 9070 en desarrollo, se logró emular el comportamiento real de un entorno de producción. Esto asegura que las condiciones de ejecución sean consistentes, facilitando un despliegue sin errores de infraestructura.
 
-En la etapa del ** RELEASE ** Se aplica la configuración del appsettings, entonces tambien se carga nuestra variable de entorno de la api externa. Y el código esta listo para ejecutarse por completo.
+## 11. Logs
+Se implementó **Serilog** para gestionar los eventos de la aplicación. La API emite flujos de datos que Serilog captura y almacena de forma ordenada en archivos de log. Se configuró tanto la captura automática del framework como logs personalizados para la información más relevante de las transacciones.
 
-En ** RUN **:La app corre y se enlanza en el entorno de ejecución.
-
-## Processes
-
-Como se requiere la app no tiene memoria, cada consulta a la base de datos, en este caso el CSV, es totalmente independiende de la anterior. En cada GET, se ejecuta el controlador de la base de datos para hace una petición totalmente nueva, lo mismo para el resto de las acciones HTTP, no se guarda contenido de la base de datos en variables en ningun momento.
-
-
-## Port Binding
-
-
-
-## Concurrency
-## Disposability
-## Dev/Pord Parity
-## Logs
-## Admin Processes
+## 12. Admin Processes
+* **csvCiudadanos:** Actúa como el proceso de gestión de datos, intermediando entre las peticiones HTTP y el archivo físico. Mantiene la integridad de las tareas administrativas de forma independiente a la ejecución principal.
+* **AssetService:** Funciona como el intermediario con la API externa para obtener datos aleatorios para el atributo **PersonalAsset**. Al no guardar datos en memoria, refuerza la independencia y el cumplimiento de las tareas de apoyo del sistema.
