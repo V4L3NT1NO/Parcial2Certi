@@ -87,7 +87,7 @@ public class CiudadanosController : ControllerBase
 
             _logger.LogWarning("No se pudo crear el ciudadano con CI {ci} porque ya existe",ciudadano.ci);
             
-            return BadRequest();
+            return BadRequest($"No se pudo crear el ciudadano con CI {ciudadano.ci} porque ya existe.");
         }
 
 
@@ -111,7 +111,7 @@ public class CiudadanosController : ControllerBase
         else{
             _logger.LogWarning("No se pudo actualizar el ciudadano con CI {ci} porque no existe",ci);
             
-            return NotFound();
+            return NotFound($"No se pudo actualizar el ciudadano con CI {ci} porque no existe");
         } 
 
        
@@ -126,7 +126,7 @@ public class CiudadanosController : ControllerBase
         if (!eliminado)
         {
             _logger.LogWarning("No se pudo eliminar el ciudadano con CI {ci} porque no existe",ci);
-            return NotFound();
+            return NotFound($"No se pudo eliminar el ciudadano con CI {ci} porque no existe");
         }
 
         _logger.LogInformation("Se eliminó el ciudadano con CI {ci}",ci);
